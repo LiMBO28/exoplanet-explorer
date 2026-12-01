@@ -114,13 +114,13 @@ export const WORLDS = [
       'The planet is also tidally locked, with a day side far hotter than the night side. Measurements of the temperature pattern imply winds near 8,700 km/h blowing from the day side around to the night side. If glass grains condense in that flow, you would get glittering rain, blown almost sideways.'
     ],
     known: ['Its blue colour (Hubble, 2013).', 'A strong temperature contrast and extreme winds.', 'Evidence for silicate haze in the atmosphere.'],
-    imagined: ['“Glass rain” is an inference from the colour and the wind, not something observed.', 'Cloud shapes, the deck depth and the streaks themselves are artistic.'],
+    imagined: ['“Glass rain” is an inference from the colour and the wind, not something observed.', 'Cloud shapes, the haze depth, the layering and the streaks themselves are artistic.'],
     tour: [
-      { t: 0, yaw: 0.33, pitch: 0.35, text: 'The star is about 13° across in this sky, roughly 25 times our Sun’s disk, because the planet orbits so close.' },
-      { t: 12, yaw: 1.5, pitch: 0.05, text: 'Silicate grains are whipped sideways at roughly 2.4 km every second.' },
-      { t: 26, yaw: -1.1, pitch: -0.28, text: 'Below, a blue cloud deck. Glass in the air makes it reflect blue and swallow red.' },
-      { t: 40, yaw: 0.3, pitch: 0.8, text: 'Straight up it is already dark. This is the thin top of the atmosphere.' },
-      { t: 54, yaw: 2.8, pitch: 0.1, text: 'On the night side, the wind carries heat toward you, and the sky cools.' }
+      { t: 0, yaw: 0.33, pitch: 0.35, text: 'You are inside the storm. The star burns through the haze, about 13° wide, roughly 25 times our Sun’s disk.' },
+      { t: 12, yaw: 1.5, pitch: 0.05, text: 'Silicate grains are whipped sideways at roughly 2.4 km every second. Nothing here is ever still.' },
+      { t: 26, yaw: -1.1, pitch: -0.28, text: 'Below, a bruise-blue cloud deck, torn into streaks by the wind.' },
+      { t: 40, yaw: 0.3, pitch: 0.8, text: 'Higher up, a second layer of cloud, thin and pale, ripping past.' },
+      { t: 54, yaw: 2.8, pitch: 0.1, text: 'Turn away from the star and the sky goes dark. The wind carries the heat toward the night side.' }
     ],
     telemetry: () => [['Wind', '≈ 8,700 km/h'], ['Day side', '≈ 1,000 °C'], ['Cloud colour', 'Cobalt blue']]
   },
@@ -135,13 +135,13 @@ export const WORLDS = [
       'In 2024 JWST observations suggested an atmosphere rich in volatile gases such as carbon dioxide or monoxide. If the atmosphere is real, the sky would glow with vaporised rock and smoke, and the ground beneath would be crusted lava, with plates forming and breaking apart.'
     ],
     known: ['Its tiny orbit and size, and a day side far above rock’s melting point.', 'Variable brightness and a hot spot offset from the substellar point.', 'Likely a volatile-rich atmosphere (JWST, 2024).'],
-    imagined: ['The crust, cracks and lava lakes are a plausible picture, not something resolved.', 'Sky colour, smoke and embers are artistic.'],
+    imagined: ['The ridges, lava rivers, the volcano and the crust are a plausible picture, not something resolved.', 'Sky colour, smoke, wind and embers are artistic.'],
     tour: [
-      { t: 0, yaw: 0.17, pitch: 0.2, text: 'Its star would fill about 33° of sky, more than 60 times the width of our Sun.' },
+      { t: 0, yaw: 0.17, pitch: 0.2, text: 'Ridges of black rock vanish into smoke. The star would fill about 33° of sky, over 60 times the width of our Sun.' },
       { t: 14, yaw: -1.0, pitch: -0.3, text: 'Cooling crust cracks open and glows. Temperatures here are above 2,000 °C.' },
-      { t: 28, yaw: 1.0, pitch: -0.45, text: 'Plates of dark rock drift on molten lakes and constantly break apart.' },
-      { t: 42, yaw: 0.17, pitch: 0.7, text: 'Smoke and ash from vaporised rock would layer the sky.' },
-      { t: 56, yaw: 2.6, pitch: 0.05, text: 'Away from the star the glow fades to an orange dusk of hot haze.' }
+      { t: 28, yaw: 1.0, pitch: -0.45, text: 'Rivers of lava cut through the basalt, lighting the smoke from below.' },
+      { t: 42, yaw: 0.17, pitch: 0.7, text: 'Smoke and ash from vaporised rock would layer the sky, and the wind never lets it settle.' },
+      { t: 56, yaw: 2.6, pitch: 0.05, text: 'On the horizon, a volcano throws a column of fire-lit ash into the dark.' }
     ],
     telemetry: () => [['Surface', '≈ 2,000 °C +'], ['Star in sky', '≈ 33° wide'], ['Year', '17.7 hours']]
   },
@@ -253,23 +253,24 @@ export const WORLDS = [
     id: 'europa', shader: 'europa', system: 'sol', name: 'Europa', title: 'The ocean under the ice',
     kind: 'Subsurface ocean moon', status: 'real', statusText: 'Real moon · interior imagined',
     accent: '#59d2e0', duration: 80, fov: 1.2,
-    intro: 'Beneath 15–25 km of ice, Europa hides a global ocean with twice the water of all of Earth’s seas. It is completely dark down here.',
+    intro: 'Beneath 15–25 km of ice lies a dark global ocean with twice the water of all of Earth’s seas. Nobody has ever seen it. If anything lives there, it has never seen sunlight.',
     facts: [['Ice shell', '≈ 15–25 km'], ['Ocean depth', '≈ 60–150 km (est.)'], ['Water volume', '≈ 2× Earth’s oceans'], ['Pressure at floor', '≈ 1,000+ bar'], ['Surface radiation', '≈ lethal'], ['Mission', 'Europa Clipper, arriving 2030']],
     story: [
       'Europa is slightly smaller than our Moon. Jupiter’s gravity flexes it as it orbits, heating the inside enough to keep a salty ocean liquid beneath a cracked ice crust. Galileo’s magnetometer showed the ocean’s signature; Hubble has hinted at occasional plumes of water vapour.',
-      'Sunlight does not reach down through kilometres of ice, so this ocean is black. Any light would come from warm vents on the seafloor, from chemical or biological glow, or from a place where the ice thins. This scene shows those possibilities, which are speculation, in a place where we have never taken a single image.'
+      'Sunlight does not reach down through kilometres of ice, so this ocean is black. On Earth, the deep sea is full of life that makes its own light and feeds on chemicals leaking from the rock: glowing jellies, giant tube-worms around hot vents, and animals that dwarf a bus. This scene borrows those ideas for Europa: spires that glow at the tip, drifting lantern-jellies, something enormous moving through the dark, and eyes. It is pure speculation, set in a place we have never imaged.'
     ],
-    known: ['A global salty ocean under the ice (magnetic and gravity data).', 'Chaos terrain, ridges and cracks on the surface, and possible plumes.'],
-    imagined: ['Hydrothermal vents: plausible, not detected.', 'The glowing creatures and the shaft of light are entirely speculative.', 'Whether anything lives there is unknown. Europa Clipper will help us find out.'],
+    known: ['A global salty ocean under the ice (magnetic and gravity data).', 'Chaos terrain, ridges and cracks on the surface, and possible plumes.', 'On Earth, deep-sea vents support whole ecosystems with no sunlight at all.'],
+    imagined: ['Every creature in this scene: the spire forest, the jellies, the leviathan and the watching eyes. No life has been found beyond Earth.', 'Hydrothermal vents: plausible, not detected.', 'The shaft of light through the ice, and the colours of everything that glows.', 'Whether anything lives there is unknown. Europa Clipper will help us find out.'],
     tour: [
-      { t: 0, yaw: 0.1, pitch: 0.05, text: 'Complete darkness at the top of the ocean: sunlight cannot pass through the ice.' },
-      { t: 12, yaw: 0.4, pitch: -0.4, text: 'Down on the seafloor, hot vents might glow and feed chemistry that life could use.' },
-      { t: 26, yaw: -0.9, pitch: -0.1, text: 'Water this deep is under over 1,000 times Earth’s surface pressure.' },
-      { t: 40, yaw: -0.23, pitch: 0.85, text: 'Overhead, the underside of the ice: ridged, cracked, maybe leaking a little light where it thins.' },
-      { t: 56, yaw: 1.6, pitch: 0.2, text: 'Drifting particles: a marine snow of ice and minerals.' },
-      { t: 68, yaw: 0.4, pitch: -0.55, text: 'Any organisms would have to live on chemical energy from rock and water.' }
+      { t: 0, yaw: 0.1, pitch: 0.05, text: 'Total darkness: sunlight cannot pass through the ice. Keep still. Something out there is watching.' },
+      { t: 12, yaw: 0.5, pitch: -0.4, text: 'On the seafloor, a forest of spires, glowing at the tips, feeding on heat and chemistry from the vents.' },
+      { t: 24, yaw: -0.55, pitch: 0.12, text: 'Lantern-jellies pulse in the murk, each one a slow beat of cold light.' },
+      { t: 34, yaw: -0.05, pitch: -0.2, text: 'Something vast is passing in front of you. You can only see the parts of it that glow.' },
+      { t: 48, yaw: -0.23, pitch: 0.85, text: 'Overhead, the underside of the ice: ridged and cracked, maybe leaking a little light where it thins.' },
+      { t: 60, yaw: 1.6, pitch: 0.1, text: 'Pairs of pale lights in the dark. They blink. They are not stars.' },
+      { t: 70, yaw: 0.4, pitch: -0.5, text: 'Any life here would run on chemical energy from rock and water, with no sun at all.' }
     ],
-    telemetry: () => [['Depth', '≈ 80 km (est.)'], ['Light', 'Vents only'], ['Water', '≈ 0 °C (est.)']]
+    telemetry: t => [['Depth', '≈ 80 km (est.)'], ['Light', 'Vents + bioluminescence?'], ['Life signs', ((t % 72) > 26 && (t % 72) < 52) ? 'Large body nearby' : 'Unknown']]
   },
   {
     id: 'gargantua-like', shader: 'blackhole', system: 'sgra', name: 'A black hole’s planet', title: 'Standing beside a black hole',

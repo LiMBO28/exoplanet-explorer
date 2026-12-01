@@ -134,6 +134,7 @@ function glError(e) { errBox.hidden = false; errBox.textContent = (e && e.messag
 async function showWorld(id) {
   const w = WORLD_BY_ID[id], sys = SYSTEMS[w.system];
   setView('world'); document.title = w.name + ' · Elsewhere';
+  if (audio.on) audio.start(w.shader);
   document.documentElement.style.setProperty('--accent', w.accent);
   errBox.hidden = true;
   $('#fade').classList.add('on');
