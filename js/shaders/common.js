@@ -99,13 +99,50 @@ vec3 milkyway(vec3 rd){
 }
 
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+
+// Pairs of pale eyes in the dark that face you, blink on their own schedule, and fade in and out of view.
+// dens = fraction of direction cells that hold a pair; tint = eye colour; horizonOnly keeps them near the ground.
+vec3 eyesInDark(vec3 rd, float tEnd, float dens, vec3 tint, bool horizonOnly){
+  vec3 col = vec3(0.);
+  vec3 g = rd * 5.;
+  vec3 id = floor(g), fr = fract(g) - .5;
+  for(int k = 0; k < 3; k++){
+    vec3 cell = id;
+    if(k == 1) cell = id + vec3(sign(fr.x), 0., 0.);
+    if(k == 2) cell = id + vec3(0., 0., sign(fr.z));
+    float h = hash31(cell + 91.7);
+    if(h >= dens) continue;
+    vec3 ctr = normalize((cell + .2 + .6 * hash33(cell + 3.3)) / 5.);
+    if(horizonOnly && (ctr.y < -.12 || ctr.y > .10)) continue;
+    float dist = 24. + 40. * hash31(cell + 5.5);
+    if(dist > tEnd) continue;
+    vec3 rt = normalize(cross(vec3(0., 1., 0.), ctr));
+    float sep = .010 + .006 * hash31(cell + 8.8);
+    float rad = .0045 + .002 * hash31(cell + 2.2);
+    vec3 e1 = normalize(ctr + rt * sep), e2 = normalize(ctr - rt * sep);
+    float blink = smoothstep(.0, .03, abs(fract(uTime * (.12 + .1 * hash31(cell)) + hash31(cell + 1.)) - .5) - .035);
+    float seen = smoothstep(.3, 1., .5 + .5 * sin(uTime * .15 + h * 60.));
+    float a1 = acos(clamp(dot(rd, e1), -1., 1.)), a2 = acos(clamp(dot(rd, e2), -1., 1.));
+    float glow = exp(-a1 * a1 / (rad * rad)) + exp(-a2 * a2 / (rad * rad));
+    col += tint * glow * blink * seen * 1.6 * exp(-dist * .012);
+  }
+  return col;
+}
+
 vec3 post(vec3 c, vec2 fc){
   c = aces(c);
+  // crush the shadows a little and pull colour out of the darks: everything feels colder and heavier
+  float lum = dot(c, vec3(.3, .59, .11));
+  c = mix(vec3(lum), c, .82 + .18 * smoothstep(0., .5, lum));
   c = pow(c, vec3(1. / 2.2));
+  c = c * 1.06 - .03;
   vec2 uv = fc / uRes;
-  c *= mix(.5, 1., smoothstep(1.15, .25, length(uv - .5) * 1.25));
-  c += (hash21(fc + fract(uTime) * 91.) - .5) * .022;
-  return c;
+  float breathe = .95 + .05 * sin(uTime * .37);
+  float vig = smoothstep(1.15, .20, length(uv - .5) * 1.35 * breathe);
+  c *= mix(.22, 1., vig);
+  float g = hash21(fc + fract(uTime) * 91.);
+  c += (g - .5) * (.03 + .04 * (1. - vig));
+  return clamp(c, 0., 1.);
 }
 `;
 

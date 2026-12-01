@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- seo:start -->
+<title>Sagittarius A*: Supermassive black hole · planets, orbits and the worlds you can stand on | Elsewhere</title>
+<meta name="description" content="The 4-million-solar-mass black hole at the centre of the Milky Way. No planet is known to orbit it, so this is a hypothetical world used to show what the…">
+
+<link rel="canonical" href="https://limbo28.github.io/exoplanet-explorer/system/sgra/">
+<meta property="og:site_name" content="Elsewhere">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://limbo28.github.io/exoplanet-explorer/system/sgra/">
+<meta property="og:title" content="Sagittarius A*: Supermassive black hole · planets, orbits and the worlds you can stand on | Elsewhere">
+<meta property="og:description" content="The 4-million-solar-mass black hole at the centre of the Milky Way. No planet is known to orbit it, so this is a hypothetical world used to show what the…">
+<meta property="og:image" content="https://limbo28.github.io/exoplanet-explorer/og/gargantua-like.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sagittarius A*: Supermassive black hole · planets, orbits and the worlds you can stand on | Elsewhere">
+<meta name="twitter:description" content="The 4-million-solar-mass black hole at the centre of the Milky Way. No planet is known to orbit it, so this is a hypothetical world used to show what the…">
+<meta name="twitter:image" content="https://limbo28.github.io/exoplanet-explorer/og/gargantua-like.jpg">
+<!-- seo:end -->
+<meta name="theme-color" content="#04060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304060a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ffb56b' stroke-width='3'/%3E%3Ccircle cx='47' cy='20' r='4' fill='%239fc4ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/styles.css">
+<!-- ld:start -->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Sagittarius A*: Supermassive black hole · planets, orbits and the worlds you can stand on | Elsewhere","description":"The 4-million-solar-mass black hole at the centre of the Milky Way. No planet is known to orbit it, so this is a hypothetical world used to show what the…","url":"https://limbo28.github.io/exoplanet-explorer/system/sgra/","isPartOf":{"@type":"WebSite","name":"Elsewhere","url":"https://limbo28.github.io/exoplanet-explorer/"}}</script>
+<!-- ld:end -->
+</head>
+<body data-view="system" data-route="system/sgra">
+
+<header class="top">
+  <a class="brand" href="#/" aria-label="Elsewhere home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="25" cy="8" r="2.4" fill="currentColor"/></svg>
+    <span>Elsewhere</span>
+  </a>
+  <nav>
+    <a href="#/" data-nav="chart">Star chart</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+</header>
+
+<!-- STAR CHART -->
+<section id="v-chart" class="view">
+  <canvas id="starmap" aria-label="Interactive 3D map of planet-hosting stars"></canvas>
+  <div class="chart-title">
+    <h1>An atlas of impossible worlds</h1>
+    <p>Every dot is a real star with known planets. The glowing ones have a world you can stand on.</p>
+  </div>
+  <aside id="rail" aria-label="Worlds">
+    <h2>Ten worlds</h2>
+    <ul id="world-list"></ul>
+  </aside>
+  <div id="card" class="card" hidden></div>
+  <div class="chart-foot">
+    <span id="chart-count"></span>
+    <span class="hint">Drag to rotate · scroll to zoom · click a glowing system</span>
+  </div>
+  <div id="tip" class="tip" hidden></div>
+</section>
+
+<!-- SYSTEM / PLANETARY CHART -->
+<section id="v-system" class="view" hidden>
+  <canvas id="orbits" aria-label="Orbit diagram of this system"></canvas>
+  <div id="orbitcard" class="orbitcard" hidden>
+    <canvas id="orbitgl" aria-label="The planet seen from orbit"></canvas>
+    <div class="oc-text"><p class="kicker">Seen from orbit</p><b id="oc-name"></b><small id="oc-sub"></small><a id="oc-go" class="pill on" href="#">Descend →</a></div>
+  </div>
+  <div id="sys-panel" class="panel"></div>
+  <div id="orbit-tip" class="tip" hidden></div>
+</section>
+
+<!-- WORLD -->
+<section id="v-world" class="view" hidden>
+  <canvas id="gl" aria-label="Real-time view from the surface"></canvas>
+  <div id="fade"></div>
+  <div class="hud hud-tl">
+    <a id="back" class="pill" href="#/">← Star chart</a>
+    <div id="w-head">
+      <p id="w-kind"></p>
+      <h2 id="w-title"></h2>
+      <p id="w-status" class="status"></p>
+    </div>
+  </div>
+  <div class="hud hud-tr" id="telemetry" aria-live="off"></div>
+  <div class="hud hud-bl">
+    <p id="caption" class="caption"></p>
+    <div id="beats" class="beats"></div>
+  </div>
+  <div class="hud hud-b" id="controls">
+    <button id="b-prev" class="ico" aria-label="Previous world" title="Previous world">‹</button>
+    <button id="b-tour" class="pill on" aria-pressed="true">Guided tour</button>
+    <button id="b-free" class="pill" aria-pressed="false">Look around</button>
+    <button id="b-flash" class="pill" aria-pressed="false" title="Softens flickering and flashing light">Reduce flashing</button>
+    <button id="b-info" class="pill" aria-expanded="false">About this world</button>
+    <button id="b-sound" class="pill" aria-pressed="false">Sound</button>
+    <button id="b-full" class="ico" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+    <button id="b-next" class="ico" aria-label="Next world" title="Next world">›</button>
+  </div>
+  <div id="journey" class="journey" hidden><label for="j-range">Depth</label><input id="j-range" type="range" min="0" max="1000" value="0"></div>
+  <div id="w-hint" class="w-hint">Drag to look around</div>
+  <aside id="drawer" class="drawer" aria-hidden="true"></aside>
+  <div id="gl-error" class="gl-error" hidden></div>
+</section>
+
+<!-- ABOUT -->
+<section id="v-about" class="view page" hidden>
+  <div class="prose">
+    <h1>About Elsewhere</h1>
+    <p>Elsewhere is a real-time atlas of the strangest places beyond our Solar System. The star chart plots every one of the roughly 4,800 stars with confirmed planets, using positions and distances from the <a href="https://exoplanetarchive.ipac.caltech.edu/" target="_blank" rel="noopener">NASA Exoplanet Archive</a>. Ten of them hold worlds you can stand on.</p>
+    <h2>What is real and what is imagined</h2>
+    <p>No telescope has ever photographed the surface of a planet outside our Solar System, and for most of these places nobody has even measured an atmosphere. Every scene here is a physically informed picture, rendered live in your browser with shaders, not a photograph. Each world is tagged:</p>
+    <ul>
+      <li><b>Real planet</b>: the world exists; its surface is imagined from what we know.</li>
+      <li><b>Hypothetical</b>: the star or object is real, but no planet has been found there. The scene shows what the physics would do.</li>
+    </ul>
+    <p>Inside each world, “About this world” lists exactly what we know and what is invented. Where the real timescale is hours or milliseconds, the motion is sped up or slowed down and says so.</p>
+    <h2>Photosensitivity</h2>
+    <p>A few worlds contain flickering or flashing light (a pulsating star, a pulsar, lightning, stellar flares). Use <b>Reduce flashing</b> to soften them. The slowest flashes are at most about one every three seconds.</p>
+    <h2>Tech</h2>
+    <p>Pure WebGL 2 fragment shaders, no game engine and no libraries. The renderer lowers its resolution automatically on slower devices. Source on <a href="https://github.com/LiMBO28/exoplanet-explorer" target="_blank" rel="noopener">GitHub</a>. See also the <a href="privacy.html">privacy policy</a>.</p>
+    <p><a class="pill" href="#/">← Back to the star chart</a></p>
+  </div>
+</section>
+
+<script>window.__BASE='../../';</script>
+<script src="../../js/main.js" type="module"></script>
+
+</body>
+</html>

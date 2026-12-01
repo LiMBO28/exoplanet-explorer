@@ -3,17 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Elsewhere · An atlas of impossible worlds</title>
-<meta name="description" content="Explore the strangest worlds beyond our Solar System: a star chart of 4,800 real planetary systems, and real-time scenes of what standing on ten of them might look like.">
-<meta property="og:title" content="Elsewhere · An atlas of impossible worlds">
-<meta property="og:description" content="Stand on a planet under a pulsating star, beside a black hole, inside a gas giant, beneath Europa's ice and more.">
+<!-- seo:start -->
+<title>Elsewhere · Stand on the strangest planets in the universe</title>
+<meta name="description" content="Explore the weirdest exoplanets ever found: the planet where it rains glass, a lava world, a planet with two suns, a world beside a black hole, Europa's hidden ocean. Real-time 3D scenes plus a star chart of 4,800 real planetary systems.">
+<meta name="keywords" content="exoplanets, strangest planets, weirdest planets in the universe, planet where it rains glass, HD 189733b, 55 Cancri e lava planet, Kepler-16b two suns, black hole planet, Europa ocean life, rogue planet, pulsar planet, Proxima b, what would it be like to stand on another planet">
+<link rel="canonical" href="https://limbo28.github.io/exoplanet-explorer/">
+<meta property="og:site_name" content="Elsewhere">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://limbo28.github.io/exoplanet-explorer/">
+<meta property="og:title" content="Elsewhere · Stand on the strangest planets in the universe">
+<meta property="og:description" content="Ten real-time worlds you can stand on: glass rain, lava seas, a black hole's sky, Europa's dark ocean, a sun that pulses. Built from real NASA data.">
+<meta property="og:image" content="https://limbo28.github.io/exoplanet-explorer/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Elsewhere · Stand on the strangest planets in the universe">
+<meta name="twitter:description" content="Ten real-time worlds you can stand on: glass rain, lava seas, a black hole's sky, Europa's dark ocean, a sun that pulses.">
+<meta name="twitter:image" content="https://limbo28.github.io/exoplanet-explorer/og/home.jpg">
+<!-- seo:end -->
 <meta name="theme-color" content="#04060a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304060a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ffb56b' stroke-width='3'/%3E%3Ccircle cx='47' cy='20' r='4' fill='%239fc4ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<!-- ld:start -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Elsewhere","url":"https://limbo28.github.io/exoplanet-explorer/","description":"Stand on the strangest planets in the universe"},{"@type":"ItemList","name":"Worlds you can stand on","itemListElement":[{"@type":"ListItem","position":1,"name":"Proxima b: The world of endless sunset","url":"https://limbo28.github.io/exoplanet-explorer/world/proxima-b/"},{"@type":"ListItem","position":2,"name":"HD 189733 b: Rain of glass","url":"https://limbo28.github.io/exoplanet-explorer/world/hd189733b/"},{"@type":"ListItem","position":3,"name":"55 Cancri e: Ocean of rock","url":"https://limbo28.github.io/exoplanet-explorer/world/55cnc-e/"},{"@type":"ListItem","position":4,"name":"Kepler-16 system: A sky with two suns","url":"https://limbo28.github.io/exoplanet-explorer/world/kepler16/"},{"@type":"ListItem","position":5,"name":"A rogue planet: No sun, ever","url":"https://limbo28.github.io/exoplanet-explorer/world/rogue/"},{"@type":"ListItem","position":6,"name":"PSR B1257+12 b: A world under a lighthouse","url":"https://limbo28.github.io/exoplanet-explorer/world/pulsar/"},{"@type":"ListItem","position":7,"name":"Jupiter: Falling into a gas giant","url":"https://limbo28.github.io/exoplanet-explorer/world/jupiter/"},{"@type":"ListItem","position":8,"name":"Europa: The ocean under the ice","url":"https://limbo28.github.io/exoplanet-explorer/world/europa/"},{"@type":"ListItem","position":9,"name":"A black hole’s planet: Standing beside a black hole","url":"https://limbo28.github.io/exoplanet-explorer/world/gargantua-like/"},{"@type":"ListItem","position":10,"name":"A world beneath a pulsating star: A sun that breathes","url":"https://limbo28.github.io/exoplanet-explorer/world/rrlyr-world/"}]}]}</script>
+<!-- ld:end -->
 </head>
 <body data-view="chart">
 
@@ -50,6 +66,10 @@
 <!-- SYSTEM / PLANETARY CHART -->
 <section id="v-system" class="view" hidden>
   <canvas id="orbits" aria-label="Orbit diagram of this system"></canvas>
+  <div id="orbitcard" class="orbitcard" hidden>
+    <canvas id="orbitgl" aria-label="The planet seen from orbit"></canvas>
+    <div class="oc-text"><p class="kicker">Seen from orbit</p><b id="oc-name"></b><small id="oc-sub"></small><a id="oc-go" class="pill on" href="#">Descend →</a></div>
+  </div>
   <div id="sys-panel" class="panel"></div>
   <div id="orbit-tip" class="tip" hidden></div>
 </section>
@@ -102,11 +122,12 @@
     <h2>Photosensitivity</h2>
     <p>A few worlds contain flickering or flashing light (a pulsating star, a pulsar, lightning, stellar flares). Use <b>Reduce flashing</b> to soften them. The slowest flashes are at most about one every three seconds.</p>
     <h2>Tech</h2>
-    <p>Pure WebGL 2 fragment shaders, no game engine and no libraries. The renderer lowers its resolution automatically on slower devices. Source on <a href="https://github.com/LiMBO28/exoplanet-explorer" target="_blank" rel="noopener">GitHub</a>.</p>
+    <p>Pure WebGL 2 fragment shaders, no game engine and no libraries. The renderer lowers its resolution automatically on slower devices. Source on <a href="https://github.com/LiMBO28/exoplanet-explorer" target="_blank" rel="noopener">GitHub</a>. See also the <a href="privacy.html">privacy policy</a>.</p>
     <p><a class="pill" href="#/">← Back to the star chart</a></p>
   </div>
 </section>
 
-<script type="module" src="js/main.js"></script>
+<script src="js/main.js" type="module"></script>
+<!-- noscript:start --><!-- noscript:end -->
 </body>
 </html>

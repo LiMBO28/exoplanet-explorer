@@ -85,6 +85,7 @@ vec3 render(vec3 rd, vec2 fc){
     vec3 lit = alb * (amb * 2. + vec3(.65, .8, 1.) * dif * (.05 + 3.4 * flash));
     col = mix(lit, vec3(.008, .012, .02), 1. - exp(-t * .006));
   }
+  col += eyesInDark(rd, t < tmax ? t : 1e9, .07, vec3(1., .22, .12), true) * (.4 + .6 * (1. - flash));
   return col * 1.5;
 }
 `

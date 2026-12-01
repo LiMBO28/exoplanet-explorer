@@ -3,6 +3,10 @@ import { StarMap, visPos } from './starmap.js';
 import { OrbitView } from './orbits.js';
 import { Ambient } from './audio.js';
 import { WORLDS, WORLD_BY_ID, SYSTEMS } from './worlds.js';
+import { ORBIT } from './orbitparams.js';
+
+const BASE = window.__BASE || './';
+const APPROACH = 8;   // seconds spent approaching from orbit before touching down
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -12,11 +16,13 @@ const FLASHY = new Set(['rrlyr-world', 'pulsar', 'jupiter', 'proxima-b']);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEBUG = location.search.includes('debug');
 const STATIC = location.search.includes('static');
+const OG = location.search.includes('og=1');     // screenshot mode: hide the HUD, skip the approach
+const APPROACH_S = OG ? 0.3 : APPROACH;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = x => x * x * (3 - 2 * x);
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
-let hosts = [], starmap, orbit, viewer, loopFn = null;
+let hosts = [], starmap, orbit, viewer, orbitViewer, loopFn = null;
 let cur = null;
 const audio = new Ambient();
 const shaderCache = {};
@@ -55,9 +61,11 @@ const sysAccent = sys => (WORLDS.find(w => w.system === sys.id) || {}).accent ||
 const views = { chart: $('#v-chart'), system: $('#v-system'), world: $('#v-world'), about: $('#v-about') };
 function setView(name) {
   document.body.dataset.view = name;
+  if (OG) document.body.classList.add('og');
   for (const [k, el] of Object.entries(views)) el.hidden = k !== name;
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (name === 'about' ? 'about' : 'chart')));
   if (name !== 'world') { viewer && viewer.stop(); audio.stop(); closeDrawer(); cur = null; $('#b-sound').setAttribute('aria-pressed', 'false'); }
+  if (name !== 'system' && orbitViewer) orbitViewer.stop();
 }
 
 function showChart() {
@@ -124,7 +132,27 @@ function showSystem(id) {
     (sys.extra ? '<p style="margin-top:8px;font-size:13px">' + sys.extra + '</p>' : '') +
     '<h3>Worlds you can stand on</h3>' + go +
     '<p style="margin-top:18px;font-size:12px;color:var(--dim)">Orbit spacing is logarithmic so tight and wide systems fit. Planet sizes are symbolic where radii are unmeasured.</p>';
-  loopFn = t => orbit.frame(t);
+  showOrbitCard(ws[0]);
+  loopFn = t => { orbit.frame(t); if (orbitViewer) orbitViewer.state.time = t / 1000; };
+}
+
+async function showOrbitCard(w) {
+  const card = $('#orbitcard');
+  if (!w) { card.hidden = true; if (orbitViewer) orbitViewer.stop(); return; }
+  card.hidden = false;
+  $('#oc-name').textContent = w.name;
+  $('#oc-sub').textContent = w.title + ' · ' + w.statusText;
+  $('#oc-go').href = '#/world/' + w.id;
+  try {
+    if (!orbitViewer) { orbitViewer = new Viewer($('#orbitgl'), e => console.error(e)); orbitViewer.maxScale = 1; }
+    const orb = await loadShader('orbit');
+    if (card.hidden) return;
+    orb.uniforms = ORBIT[w.id];
+    orbitViewer.use({ ...orb, id: 'orbit' });
+    orbitViewer.extra = ORBIT[w.id];
+    Object.assign(orbitViewer.state, { yaw: 0, pitch: 0, fov: .72, tour: .08, flash: 1 });
+    orbitViewer.start();
+  } catch (e) { console.error(e); card.hidden = true; }
 }
 
 // ---------------------------------------------------------------- world view
@@ -157,19 +185,41 @@ async function showWorld(id) {
   setMode('tour');
   buildDrawer(w, sys);
   $('#w-hint').textContent = 'Drag to look around · scroll to zoom';
-  $('#w-hint').classList.add('show');
   loopFn = worldFrame;
 
   try {
-    if (!viewer) viewer = new Viewer($('#gl'), glError);
+    if (!viewer) viewer = new Viewer($('#gl'), glError, { fixed: OG });
   } catch (e) { glError(e); return; }
-  const def = await loadShader(w.shader);
+  const [def, orb] = await Promise.all([loadShader(w.shader), loadShader('orbit')]);
   if (!cur || cur.id !== id) return;
-  if (!viewer.use({ ...def, id: w.shader })) return;
+  cur.surface = { ...def, id: w.shader };
+  // phase 1: the approach from orbit
+  cur.phase = 'approach';
+  orb.uniforms = ORBIT[id];
+  if (!viewer.use({ ...orb, id: 'orbit' })) return;
+  viewer.extra = ORBIT[id];
+  $('#caption').textContent = 'Approaching ' + w.name + ' · ' + fmtLy(systemDistLy(sys)) + ' from Earth · click to skip';
+  $('#caption').classList.add('show');
   cur.t0 = performance.now();
   viewer.start();
   setTimeout(() => $('#fade').classList.remove('on'), 80);
-  setTimeout(() => $('#w-hint').classList.remove('show'), 5200);
+}
+
+function touchDown() {
+  if (!cur || cur.phase !== 'approach') return;
+  cur.phase = 'landing';
+  $('#fade').classList.add('on');
+  setTimeout(() => {
+    if (!cur || cur.phase !== 'landing') return;
+    if (!viewer.use(cur.surface)) return;
+    cur.phase = 'surface';
+    cur.t0 = performance.now();
+    cur.lastCap = null;
+    $('#caption').classList.remove('show');
+    $('#w-hint').classList.add('show');
+    setTimeout(() => $('#fade').classList.remove('on'), 120);
+    setTimeout(() => $('#w-hint').classList.remove('show'), 5200);
+  }, 900);
 }
 
 function setMode(m) {
@@ -195,6 +245,21 @@ function worldFrame(now) {
   const dt = Math.min(0.1, (now - lastNow) / 1000); lastNow = now;
   const w = cur.w;
   const T = (now - cur.t0) / 1000;
+
+  if (cur.phase === 'approach' || cur.phase === 'landing') {
+    const st = viewer.state;
+    const p = clamp(T / APPROACH_S, 0, 1);
+    st.time = T; st.tour = p; st.fov = 1.0; st.flash = cur.flash;
+    st.yaw = Math.sin(T * .15) * .02; st.pitch = -.10 * smooth(p) + Math.cos(T * .11) * .01;
+    if (now - cur.lastTel > 250) {
+      cur.lastTel = now;
+      const alt = Math.round(Math.pow(1 - p, 2) * 38000 + 60);
+      $('#telemetry').innerHTML = '<div><span>Altitude</span><b>' + alt.toLocaleString('en-US') + ' km</b></div><div><span>Status</span><b>' + (p < 1 ? 'Descending' : 'Entering atmosphere') + '</b></div>';
+    }
+    if (p >= 1) touchDown();
+    return;
+  }
+  if (cur.phase !== 'surface') return;
   const tourT = T % w.duration;
   const bt = beatAt(w, tourT);
   const A = w.tour[bt.i], B = w.tour[bt.j];
@@ -263,7 +328,9 @@ function bindWorldUI() {
     $('#v-world').addEventListener('wheel', e => e.stopPropagation(), true);
   }
   gl.addEventListener('pointerdown', e => {
-    if (!cur || STATIC) return;
+    if (!cur) return;
+    if (cur.phase === 'approach') { cur.t0 = performance.now() - APPROACH_S * 1000; return; }
+    if (STATIC) return;
     gl.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY };
     if (cur.mode === 'tour') { cur.goal.yaw = cur.cam.yaw; cur.goal.pitch = cur.cam.pitch; cur.goal.fov = cur.cam.fov; setMode('free'); }
@@ -322,7 +389,7 @@ function route() {
   if (DEBUG) console.log('route', location.hash);
   if (STATIC && routed) return;   // test mode: stay on the first requested view
   routed = true;
-  const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
+  const [a, b] = (location.hash.replace(/^#\/?/, '') || document.body.dataset.route || '').split('/');
   if (a === 'system' && SYSTEMS[b]) showSystem(b);
   else if (a === 'world' && WORLD_BY_ID[b]) showWorld(b);
   else if (a === 'about') showAbout();
@@ -331,7 +398,7 @@ function route() {
 
 async function init() {
   try {
-    hosts = (await (await fetch('data/hosts.json')).json()).hosts;
+    hosts = (await (await fetch(BASE + 'data/hosts.json')).json()).hosts;
   } catch (e) { console.error(e); hosts = []; }
   $('#chart-count').textContent = hosts.length.toLocaleString('en-US') + ' stars with known planets · source: NASA Exoplanet Archive';
   const featured = Object.values(SYSTEMS).map(sys => ({

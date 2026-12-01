@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- seo:start -->
+<title>Proxima b: standing on the closest exoplanet to Earth | Elsewhere</title>
+<meta name="description" content="A red dwarf hangs motionless on the horizon. Ahead: a day side of ocean. Behind: a night side of ice. You are standing on the thin ring in between. Explore…">
+<meta name="keywords" content="Proxima b, Tidally locked &quot;eyeball&quot; planet, Proxima Centauri, exoplanet, The world of endless sunset">
+<link rel="canonical" href="https://limbo28.github.io/exoplanet-explorer/world/proxima-b/">
+<meta property="og:site_name" content="Elsewhere">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://limbo28.github.io/exoplanet-explorer/world/proxima-b/">
+<meta property="og:title" content="Proxima b: standing on the closest exoplanet to Earth | Elsewhere">
+<meta property="og:description" content="A red dwarf hangs motionless on the horizon. Ahead: a day side of ocean. Behind: a night side of ice. You are standing on the thin ring in between. Explore…">
+<meta property="og:image" content="https://limbo28.github.io/exoplanet-explorer/og/proxima-b.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Proxima b: standing on the closest exoplanet to Earth | Elsewhere">
+<meta name="twitter:description" content="A red dwarf hangs motionless on the horizon. Ahead: a day side of ocean. Behind: a night side of ice. You are standing on the thin ring in between. Explore…">
+<meta name="twitter:image" content="https://limbo28.github.io/exoplanet-explorer/og/proxima-b.jpg">
+<!-- seo:end -->
+<meta name="theme-color" content="#04060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2304060a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ffb56b' stroke-width='3'/%3E%3Ccircle cx='47' cy='20' r='4' fill='%239fc4ff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/styles.css">
+<!-- ld:start -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Proxima b: standing on the closest exoplanet to Earth","description":"A red dwarf hangs motionless on the horizon. Ahead: a day side of ocean. Behind: a night side of ice. You are standing on the thin ring in between. Explore…","image":"https://limbo28.github.io/exoplanet-explorer/og/proxima-b.jpg","datePublished":"2026-12-01","dateModified":"2026-12-01","author":{"@type":"Organization","name":"Elsewhere"},"publisher":{"@type":"Organization","name":"Elsewhere"},"mainEntityOfPage":"https://limbo28.github.io/exoplanet-explorer/world/proxima-b/","about":{"@type":"Thing","name":"Proxima b"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Star chart","item":"https://limbo28.github.io/exoplanet-explorer/"},{"@type":"ListItem","position":2,"name":"Proxima Centauri","item":"https://limbo28.github.io/exoplanet-explorer/system/proxima/"},{"@type":"ListItem","position":3,"name":"Proxima b","item":"https://limbo28.github.io/exoplanet-explorer/world/proxima-b/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Proxima b real?","acceptedAnswer":{"@type":"Answer","text":"Real planet · surface imagined. The planet exists and has a minimum mass of about 1.07 Earths. Its orbit puts it in the star’s habitable zone. Proxima Centauri flares regularly and strongly."}},{"@type":"Question","name":"What is imagined in this scene of Proxima b?","acceptedAnswer":{"@type":"Answer","text":"Whether it has an atmosphere or any water at all. The terrain, the ocean, the clouds and the ice shelves are all invented from climate-model ideas."}}]}]}</script>
+<!-- ld:end -->
+</head>
+<body data-view="world" data-route="world/proxima-b">
+
+<header class="top">
+  <a class="brand" href="#/" aria-label="Elsewhere home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="15" cy="17" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="25" cy="8" r="2.4" fill="currentColor"/></svg>
+    <span>Elsewhere</span>
+  </a>
+  <nav>
+    <a href="#/" data-nav="chart">Star chart</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+</header>
+
+<!-- STAR CHART -->
+<section id="v-chart" class="view">
+  <canvas id="starmap" aria-label="Interactive 3D map of planet-hosting stars"></canvas>
+  <div class="chart-title">
+    <h1>An atlas of impossible worlds</h1>
+    <p>Every dot is a real star with known planets. The glowing ones have a world you can stand on.</p>
+  </div>
+  <aside id="rail" aria-label="Worlds">
+    <h2>Ten worlds</h2>
+    <ul id="world-list"></ul>
+  </aside>
+  <div id="card" class="card" hidden></div>
+  <div class="chart-foot">
+    <span id="chart-count"></span>
+    <span class="hint">Drag to rotate · scroll to zoom · click a glowing system</span>
+  </div>
+  <div id="tip" class="tip" hidden></div>
+</section>
+
+<!-- SYSTEM / PLANETARY CHART -->
+<section id="v-system" class="view" hidden>
+  <canvas id="orbits" aria-label="Orbit diagram of this system"></canvas>
+  <div id="orbitcard" class="orbitcard" hidden>
+    <canvas id="orbitgl" aria-label="The planet seen from orbit"></canvas>
+    <div class="oc-text"><p class="kicker">Seen from orbit</p><b id="oc-name"></b><small id="oc-sub"></small><a id="oc-go" class="pill on" href="#">Descend →</a></div>
+  </div>
+  <div id="sys-panel" class="panel"></div>
+  <div id="orbit-tip" class="tip" hidden></div>
+</section>
+
+<!-- WORLD -->
+<section id="v-world" class="view" hidden>
+  <canvas id="gl" aria-label="Real-time view from the surface"></canvas>
+  <div id="fade"></div>
+  <div class="hud hud-tl">
+    <a id="back" class="pill" href="#/">← Star chart</a>
+    <div id="w-head">
+      <p id="w-kind"></p>
+      <h2 id="w-title"></h2>
+      <p id="w-status" class="status"></p>
+    </div>
+  </div>
+  <div class="hud hud-tr" id="telemetry" aria-live="off"></div>
+  <div class="hud hud-bl">
+    <p id="caption" class="caption"></p>
+    <div id="beats" class="beats"></div>
+  </div>
+  <div class="hud hud-b" id="controls">
+    <button id="b-prev" class="ico" aria-label="Previous world" title="Previous world">‹</button>
+    <button id="b-tour" class="pill on" aria-pressed="true">Guided tour</button>
+    <button id="b-free" class="pill" aria-pressed="false">Look around</button>
+    <button id="b-flash" class="pill" aria-pressed="false" title="Softens flickering and flashing light">Reduce flashing</button>
+    <button id="b-info" class="pill" aria-expanded="false">About this world</button>
+    <button id="b-sound" class="pill" aria-pressed="false">Sound</button>
+    <button id="b-full" class="ico" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+    <button id="b-next" class="ico" aria-label="Next world" title="Next world">›</button>
+  </div>
+  <div id="journey" class="journey" hidden><label for="j-range">Depth</label><input id="j-range" type="range" min="0" max="1000" value="0"></div>
+  <div id="w-hint" class="w-hint">Drag to look around</div>
+  <aside id="drawer" class="drawer" aria-hidden="true"><article><p class="kicker" style="font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)">Tidally locked &quot;eyeball&quot; planet</p><h3>Proxima b: The world of endless sunset</h3><p><span class="tag real">Real planet · surface imagined</span> · Proxima Centauri</p><p>A red dwarf hangs motionless on the horizon. Ahead: a day side of ocean. Behind: a night side of ice. You are standing on the thin ring in between.</p><div class="facts"><div><span>Distance</span><b>4.24 light-years</b></div><div><span>Orbit</span><b>11.2 days, 0.049 AU</b></div><div><span>Mass</span><b>≥ 1.07 Earths</b></div><div><span>Starlight</span><b>≈ 65% of Earth’s</b></div><div><span>Host star</span><b>Flare-prone red dwarf</b></div><div><span>Status</span><b>Atmosphere unknown</b></div></div><p>Proxima b orbits so close to its dim red star that it is probably tidally locked: one side always faces the star, the other always faces away, a bit like the Moon with Earth. Climate models suggest liquid water could survive on a ring near the border between day and night, the so-called “eyeball Earth” idea.</p><p>On that ring the star would never rise or set. It would sit about 1.7° wide, three times larger than our Sun looks, a deep orange. Proxima is also a flare star: it can brighten sharply in minutes and blast its planet with X-rays, which may strip an atmosphere away entirely.</p><h4>What we know</h4><ul class="k"><li>The planet exists and has a minimum mass of about 1.07 Earths.</li><li>Its orbit puts it in the star’s habitable zone.</li><li>Proxima Centauri flares regularly and strongly.</li></ul><h4>What is imagined</h4><ul class="k imagined"><li>Whether it has an atmosphere or any water at all.</li><li>The terrain, the ocean, the clouds and the ice shelves are all invented from climate-model ideas.</li></ul><h4>On the guided tour</h4><ul class="k"><li>Proxima Centauri never moves. This is permanent twilight, if the planet really is locked.</li><li>Land would be glaciers and bare rock near the terminator, where it is cold but not frozen solid.</li><li>Storm clouds would pile up toward the sunlit side, where heat drives rain.</li><li>Turn around: the night side. Starlight on ice, maybe aurora, and a sky that never gets any darker or lighter.</li><li>Sometimes Proxima flares and the whole sky brightens in minutes.</li></ul></article></aside>
+  <div id="gl-error" class="gl-error" hidden></div>
+</section>
+
+<!-- ABOUT -->
+<section id="v-about" class="view page" hidden>
+  <div class="prose">
+    <h1>About Elsewhere</h1>
+    <p>Elsewhere is a real-time atlas of the strangest places beyond our Solar System. The star chart plots every one of the roughly 4,800 stars with confirmed planets, using positions and distances from the <a href="https://exoplanetarchive.ipac.caltech.edu/" target="_blank" rel="noopener">NASA Exoplanet Archive</a>. Ten of them hold worlds you can stand on.</p>
+    <h2>What is real and what is imagined</h2>
+    <p>No telescope has ever photographed the surface of a planet outside our Solar System, and for most of these places nobody has even measured an atmosphere. Every scene here is a physically informed picture, rendered live in your browser with shaders, not a photograph. Each world is tagged:</p>
+    <ul>
+      <li><b>Real planet</b>: the world exists; its surface is imagined from what we know.</li>
+      <li><b>Hypothetical</b>: the star or object is real, but no planet has been found there. The scene shows what the physics would do.</li>
+    </ul>
+    <p>Inside each world, “About this world” lists exactly what we know and what is invented. Where the real timescale is hours or milliseconds, the motion is sped up or slowed down and says so.</p>
+    <h2>Photosensitivity</h2>
+    <p>A few worlds contain flickering or flashing light (a pulsating star, a pulsar, lightning, stellar flares). Use <b>Reduce flashing</b> to soften them. The slowest flashes are at most about one every three seconds.</p>
+    <h2>Tech</h2>
+    <p>Pure WebGL 2 fragment shaders, no game engine and no libraries. The renderer lowers its resolution automatically on slower devices. Source on <a href="https://github.com/LiMBO28/exoplanet-explorer" target="_blank" rel="noopener">GitHub</a>. See also the <a href="privacy.html">privacy policy</a>.</p>
+    <p><a class="pill" href="#/">← Back to the star chart</a></p>
+  </div>
+</section>
+
+<script>window.__BASE='../../';</script>
+<script src="../../js/main.js" type="module"></script>
+<noscript><article><p class="kicker" style="font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)">Tidally locked &quot;eyeball&quot; planet</p><h3>Proxima b: The world of endless sunset</h3><p><span class="tag real">Real planet · surface imagined</span> · Proxima Centauri</p><p>A red dwarf hangs motionless on the horizon. Ahead: a day side of ocean. Behind: a night side of ice. You are standing on the thin ring in between.</p><div class="facts"><div><span>Distance</span><b>4.24 light-years</b></div><div><span>Orbit</span><b>11.2 days, 0.049 AU</b></div><div><span>Mass</span><b>≥ 1.07 Earths</b></div><div><span>Starlight</span><b>≈ 65% of Earth’s</b></div><div><span>Host star</span><b>Flare-prone red dwarf</b></div><div><span>Status</span><b>Atmosphere unknown</b></div></div><p>Proxima b orbits so close to its dim red star that it is probably tidally locked: one side always faces the star, the other always faces away, a bit like the Moon with Earth. Climate models suggest liquid water could survive on a ring near the border between day and night, the so-called “eyeball Earth” idea.</p><p>On that ring the star would never rise or set. It would sit about 1.7° wide, three times larger than our Sun looks, a deep orange. Proxima is also a flare star: it can brighten sharply in minutes and blast its planet with X-rays, which may strip an atmosphere away entirely.</p><h4>What we know</h4><ul class="k"><li>The planet exists and has a minimum mass of about 1.07 Earths.</li><li>Its orbit puts it in the star’s habitable zone.</li><li>Proxima Centauri flares regularly and strongly.</li></ul><h4>What is imagined</h4><ul class="k imagined"><li>Whether it has an atmosphere or any water at all.</li><li>The terrain, the ocean, the clouds and the ice shelves are all invented from climate-model ideas.</li></ul><h4>On the guided tour</h4><ul class="k"><li>Proxima Centauri never moves. This is permanent twilight, if the planet really is locked.</li><li>Land would be glaciers and bare rock near the terminator, where it is cold but not frozen solid.</li><li>Storm clouds would pile up toward the sunlit side, where heat drives rain.</li><li>Turn around: the night side. Starlight on ice, maybe aurora, and a sky that never gets any darker or lighter.</li><li>Sometimes Proxima flares and the whole sky brightens in minutes.</li></ul></article></noscript>
+</body>
+</html>

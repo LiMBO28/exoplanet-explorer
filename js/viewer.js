@@ -2,18 +2,19 @@
 import { VERT, buildFragment } from './shaders/common.js';
 
 export class Viewer {
-  constructor(canvas, onError) {
+  constructor(canvas, onError, opts = {}) {
     this.canvas = canvas;
     this.onError = onError || console.error;
-    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.fixed });
     if (!gl) throw new Error('WebGL2 is not available in this browser.');
     this.gl = gl;
     this.programs = new Map();
     this.prog = null;
     this.vao = gl.createVertexArray();
     this.running = false;
-    this.scale = 0.7;
-    this.maxScale = Math.min(window.devicePixelRatio || 1, 1.25);
+    this.fixed = !!opts.fixed;                 // screenshot mode: full resolution, no adaptation
+    this.scale = this.fixed ? 1 : 0.7;
+    this.maxScale = this.fixed ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     this.frameTimes = [];
     this.state = { yaw: 0, pitch: 0, fov: 1.15, tour: 0, flash: 1, time: 0 };
     this.t0 = performance.now();
@@ -41,7 +42,9 @@ export class Viewer {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Link failed: ' + gl.getProgramInfoLog(p));
     const u = {};
     ['uRes', 'uTime', 'uLook', 'uFov', 'uTour', 'uFlash'].forEach(n => (u[n] = gl.getUniformLocation(p, n)));
-    const entry = { p, u };
+    const extra = {};
+    for (const n of Object.keys(world.uniforms || {})) extra[n] = gl.getUniformLocation(p, n);
+    const entry = { p, u, extra };
     this.programs.set(world.id, entry);
     return entry;
   }
@@ -49,6 +52,7 @@ export class Viewer {
   use(world) {
     try {
       this.prog = this.compile(world);
+      this.extra = world.uniforms || {};
       this.frameTimes = [];
       return true;
     } catch (e) {
@@ -77,7 +81,7 @@ export class Viewer {
 
     // adapt render resolution to keep roughly 30-60 fps on any GPU
     this.frameTimes.push(dt);
-    if (this.frameTimes.length >= 24) {
+    if (!this.fixed && this.frameTimes.length >= 24) {
       const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
       this.frameTimes = [];
       if (avg > 26 && this.scale > 0.34) this.scale = Math.max(0.34, this.scale - 0.08);
@@ -94,6 +98,14 @@ export class Viewer {
     gl.uniform1f(u.uFov, s.fov);
     gl.uniform1f(u.uTour, s.tour);
     gl.uniform1f(u.uFlash, s.flash);
+    for (const [n, loc] of Object.entries(this.prog.extra)) {
+      const v = this.extra[n];
+      if (loc === null || v === undefined) continue;
+      if (typeof v === 'number') gl.uniform1f(loc, v);
+      else if (v.length === 3) gl.uniform3fv(loc, v);
+      else if (v.length === 4) gl.uniform4fv(loc, v);
+      else if (v.length === 2) gl.uniform2fv(loc, v);
+    }
     gl.bindVertexArray(this.vao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

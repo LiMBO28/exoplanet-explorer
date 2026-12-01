@@ -39,18 +39,32 @@ Useful URL flags: `?static=1` ignores input and later route changes (for automat
 python tools/build_data.py   # rewrites data/hosts.json from the NASA Exoplanet Archive
 ```
 
+## Build for publishing
+
+```
+node tools/build_pages.mjs   # per-world + per-system SEO pages, sitemap.xml, robots.txt, JSON-LD
+node tools/shoot_og.mjs      # 1200x630 social-share images into og/ (needs the dev server running)
+```
+
+Set the public URL in `tools/site.json` (for example a custom domain) and re-run both before deploying.
+
 ## Layout
 
 ```
 index.html           app shell (chart, system, world, about views)
+world/<id>/          generated crawlable page per world (same app, pre-rendered article + metadata)
+system/<id>/         generated page per star system
 css/styles.css
-js/main.js           router, UI, tour camera, telemetry
+js/main.js           router, UI, approach-from-orbit sequence, tour camera, telemetry
 js/starmap.js        3D star chart (canvas 2D)
 js/orbits.js         animated orbit diagrams
+js/orbitparams.js    per-world colours for the planet-from-orbit shader
 js/viewer.js         WebGL2 full-screen-shader engine with adaptive resolution
 js/worlds.js         systems, worlds, facts, tour scripts
-js/audio.js          optional generative ambient sound (off by default)
-js/shaders/*.js      one fragment shader per world + common.js (noise, stars, tone mapping, terrain)
+js/audio.js          procedural horror soundscape (off by default)
+js/shaders/*.js      one fragment shader per world, orbit.js (planet from space), common.js (noise, stars, tone mapping, terrain)
+og/                  social-share images
+tools/               data builder, page builder, screenshot tool, dev server
 ```
 
 ## Safety

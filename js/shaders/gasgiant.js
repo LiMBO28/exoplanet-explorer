@@ -13,7 +13,18 @@ float dens(vec3 p){
   float n = fbm3(vec3(q.x * .034 + warp * 2.4, q.y * .105, q.z * .034 - warp));
   float bands = pow(.5 + .5 * sin(p.y * .13 + warp * 5.), 1.6);
   float cover = n * .8 + bands * .32;
-  return smoothstep(.72, 1.0, cover) * smoothstep(-32., -14., d);
+  float cloud = smoothstep(.72, 1.0, cover) * smoothstep(-32., -14., d);
+  return cloud;
+}
+// something enormous drifting through the cloud: a dense dark body ~300 m long with a slow, swimming undulation
+float bodyDens(vec3 p){
+  float cx = -140. + mod(uTime * 2.2, 420.);
+  vec3 b = p - vec3(cx, -camDepth() - 6. + 4. * sin(uTime * .3), -70. + 10. * sin(uTime * .17));
+  if(abs(b.x) > 60. || abs(b.y) > 16. || abs(b.z) > 18.) return 0.;
+  b.y += 3. * sin(b.x * .05 - uTime * .9);
+  b.z += 4. * sin(b.x * .04 - uTime * .7);
+  vec3 e = vec3(b.x / 48., b.y / 7., b.z / 9.);
+  return smoothstep(1.0, .75, length(e)) * (.6 + .4 * fbm3l(p * .12)) * 2.5;
 }
 vec3 cloudCol(float d){
   vec3 c = mix(vec3(.93, .88, .78), vec3(.64, .38, .19), smoothstep(-10., 35., d));
@@ -51,13 +62,18 @@ vec3 render(vec3 rd, vec2 fc){
     float d = -p.y;
     float stp = clamp(t * .06, 1.2, 7.);
     float dn = dens(p);
-    float sig = dn * .42 + .0011 * smoothstep(-40., 25., d);
+    float bd = bodyDens(p);
+    float sig = dn * .42 + bd * .6 + .0011 * smoothstep(-40., 25., d);
     float sh = 1.;
     if(dn > .02) sh = exp(-dens(p + lightDir * 9.) * 2.4);
     float sunAtt = exp(-max(d, 0.) * .017);
     vec3 cc = cloudCol(d);
     vec3 flash = flashLight(p, camY);
     vec3 lit = cc * (vec3(1., .93, .8) * sunAtt * (.12 + .95 * sh) * 1.2 + flash * 1.4 + .012) + emis(d);
+    // the body is almost black, with a faint row of lights along its flank
+    float bodyFrac = bd / max(dn * .42 + bd * .6, 1e-4) * step(.01, bd);
+    float lights = pow(.5 + .5 * sin(p.x * .9 + uTime * 2.), 40.) * step(.02, bd) * .6;
+    lit = mix(lit, vec3(.004, .003, .005) + vec3(.6, .9, 1.) * lights, bodyFrac * .92);
     float a = 1. - exp(-sig * stp);
     col += trans * a * lit;
     trans *= 1. - a;

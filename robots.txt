@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://limbo28.github.io/exoplanet-explorer/sitemap.xml

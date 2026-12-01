@@ -79,6 +79,8 @@ vec3 render(vec3 rd, vec2 fc){
       col += vec3(1., .36, .08) * exp(-dot(q, q) / (2. + s * .05)) * 2.2 * (.6 + .4 * noise2(vec2(uTime * .6 + float(k) * 5., s * .1)));
     }
   }
+  // something stands on the ridges and watches
+  col += eyesInDark(rd, tHit, .10, vec3(.95, 1., .7), true);
   return col * 1.8;
 }
 `
