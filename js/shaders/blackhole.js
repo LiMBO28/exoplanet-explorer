@@ -1,7 +1,23 @@
 // A planet in orbit around a (hypothetical, dormant-then-feeding) supermassive black hole.
 // Light rays are bent with the Schwarzschild null-geodesic acceleration a = -1.5 * rs * h^2 * r / |r|^5.
 export default {
-  terrain: false,
+  terrain: true,
+  rocks: 1,
+  height: `
+float Hb(vec2 p){
+  float r = length(p);
+  float m = smoothstep(3., 24., r);
+  float h = fbm2(p * .035) * 5. + (1. - abs(fbm2(p * .11 + 2.) * 2. - 1.)) * 1.6;
+  h += (fbm2l(p * .8) - .5) * .4 * m;
+  // keep far terrain low so it never hides the black hole, which sits just above the horizon
+  return mix(0., h, m) * mix(1., .55, smoothstep(40., 160., r)) - 2.2;
+}
+float Hbl(vec2 p){
+  float r = length(p);
+  float m = smoothstep(3., 24., r);
+  return mix(0., fbm2l(p * .035) * 5. * 1.1, m) * mix(1., .55, smoothstep(40., 160., r)) - 2.2;
+}
+`,
   code: `
 const float RS = 1.0;
 const float D = 38.0;             // observer distance from the hole, in Schwarzschild radii
@@ -43,24 +59,25 @@ vec3 render(vec3 rd, vec2 fc){
   vec3 vel = rd;
   vec3 N = diskNormal();
 
-  // standing on the planet: ground under the horizon
-  float groundY = -1.6;
-  vec3 ground = vec3(0.);
-  bool isGround = rd.y < -.002;
-  if(isGround){
-    float tg = groundY / rd.y;
-    vec3 gp = rd * tg;
-    float rock = fbm2(gp.xz * .6) * .7 + fbm2(gp.xz * 3.) * .3;
-    vec3 n = normalize(vec3((noise2(gp.xz * 1.7) - .5) * .5, 1., (noise2(gp.xz * 1.7 + 9.) - .5) * .5));
-    float lightAmt = max(dot(n, bd) * .8 + .35, .05);
-    vec3 warm = vec3(1., .5, .18);
-    float haze = exp(-tg * .035);
-    ground = vec3(.05, .04, .04) * (.6 + rock) * (warm * lightAmt * 2.6 + vec3(.02, .03, .06));
-    ground *= haze;
-    ground += warm * .05 * (1. - haze);
-    // a little rim of light across the planet's curved horizon
-    ground += warm * .35 * pow(1. - clamp(-rd.y * 22., 0., 1.), 3.) * max(dot(normalize(vec3(rd.x, 0., rd.z)), vec3(bd.x, 0., bd.z)) , 0.);
-    return ground;
+  // standing on the planet: real terrain under the horizon, lit by the disk
+  vec3 ro = vec3(0., H(vec2(0.)) + 1.7, 0.);
+  if(rd.y < .14){
+    float tmax = 200.;
+    float tg = tmarch(ro, rd, tmax);
+    if(tg < tmax){
+      vec3 p = ro + rd * tg;
+      Ground g = groundDetail(p, tg, 1., 1.);
+      vec3 n = g.n;
+      vec3 warm = vec3(1., .55, .22);
+      float sh = tshadow(p + n * .03, bd);
+      float dif = max(dot(n, bd) * .85 + .15, 0.);                          // the disk is a wide light, so wrap it
+      vec3 soil = mix(vec3(.07, .06, .055), vec3(.16, .12, .09), smoothstep(.4, .8, fbm2(p.xz * .4)));
+      vec3 alb = groundAlbedo(g, p, tg, soil, vec3(.05, .045, .045), vec3(.14, .11, .09));
+      vec3 lit = alb * (warm * dif * sh * 2.4 * mix(.7, 1., g.ao) + vec3(.012, .016, .03) * g.ao);
+      lit += warm * pow(max(dot(reflect(rd, n), bd), 0.), 20.) * .15 * sh * g.rock;
+      float haze = 1. - exp(-tg * .014);
+      return mix(lit, warm * .03, haze);
+    }
   }
 
   float h2 = dot(cross(pos, vel), cross(pos, vel));
@@ -95,6 +112,7 @@ vec3 render(vec3 rd, vec2 fc){
   // soft glare around the hole's light
   float ang = acos(clamp(dot(rd, bd), -1., 1.));
   col += vec3(1., .6, .3) * exp(-ang * 9.) * .012;
+  col += vec3(1., .55, .22) * .03 * exp(-max(rd.y, 0.) * 60.);   // dust haze along the horizon, matching the ground fog
   return col;
 }
 `

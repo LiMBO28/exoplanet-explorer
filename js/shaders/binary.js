@@ -3,17 +3,22 @@
 // that let Kepler discover the system.
 export default {
   terrain: true,
+  rocks: .5,
   height: `
-float H(vec2 p){
-  float w = fbm2(p * .05) * 6.;
-  float dune = pow(1. - abs(sin(p.x * .20 + w + p.y * .05)), 2.) * (.5 + fbm2(p * .03));
-  float h = fbm2(p * .03) * 7. + dune * 1.2 + fbm2(p * .6) * .12;
-  return mix(0., h, smoothstep(2., 16., length(p))) - 3.;
-}
-float Hl(vec2 p){
+float Hb(vec2 p){
   float w = fbm2l(p * .05) * 6.;
   float dune = pow(1. - abs(sin(p.x * .20 + w + p.y * .05)), 2.) * (.5 + fbm2l(p * .03));
-  float h = fbm2l(p * .03) * 7. * 1.1 + dune * 1.2;
+  float h = fbm2(p * .03) * 7. + dune * 1.2;
+  // wind ripples on the sand, and ragged outcrops of bedrock breaking through
+  h += sin(p.x * 3.1 + p.y * .9 + noise2(p * .4) * 4.) * .03 * smoothstep(30., 4., length(p));
+  float crag = smoothstep(.62, .78, fbm2l(p * .07 + 9.));
+  if(crag > 0.) h += crag * (1.8 + fbm2(p * .5) * 1.6);
+  return mix(0., h, smoothstep(2., 16., length(p))) - 3.;
+}
+float Hbl(vec2 p){
+  float w = fbm2l(p * .05) * 6.;
+  float dune = pow(1. - abs(sin(p.x * .20 + w + p.y * .05)), 2.) * (.5 + fbm2l(p * .03));
+  float h = fbm2l(p * .03) * 7. * 1.1 + dune * 1.2 + smoothstep(.62, .78, fbm2l(p * .07 + 9.)) * 2.4;
   return mix(0., h, smoothstep(2., 16., length(p))) - 3.;
 }
 `,
@@ -84,15 +89,19 @@ vec3 render(vec3 rd, vec2 fc){
   vec3 col = sky;
   if(t < tmax){
     vec3 p = ro + rd * t;
-    vec3 n = tnormal(p, t);
+    Ground g = groundDetail(p, t, .5, .7);
+    vec3 n = g.n;
     float dif = max(dot(n, dA), 0.);
     float sh = tshadow(p + n * .03, dA);
     float difB = max(dot(n, dB), 0.);
     float f = fbm2(p.xz * .5);
-    vec3 alb = mix(vec3(.50, .54, .60), vec3(.30, .28, .27), smoothstep(.45, .8, f));
-    alb = mix(alb, vec3(.72, .78, .86), smoothstep(.62, .75, fbm2(p.xz * .18 + 3.)) * .5);
+    vec3 sand = mix(vec3(.50, .52, .56), vec3(.38, .36, .35), smoothstep(.45, .8, f));
+    vec3 alb = groundAlbedo(g, p, t, sand, vec3(.17, .15, .15), vec3(.33, .29, .27));
+    float frost = smoothstep(.62, .75, fbm2(p.xz * .18 + 3.)) * smoothstep(.6, .9, n.y) * (1. - g.rock);
+    alb = mix(alb, vec3(.74, .80, .88), frost * .6);
     vec3 amb = vec3(.07, .09, .14) * (.5 + .5 * n.y);
-    vec3 lit = alb * (sunA * dif * sh * 2.8 + vec3(.9, .12, .05) * difB * .12 + amb);
+    float glint = frost * step(.985, hash21(floor(p.xz * 40.))) * pow(max(dot(reflect(rd, n), dA), 0.), 8.) * 3.;
+    vec3 lit = alb * (sunA * dif * sh * 2.8 * mix(.75, 1., g.ao) + vec3(.9, .12, .05) * difB * .12 + amb * g.ao) + sunA * glint * sh;
     col = mix(lit, skyc(normalize(vec3(rd.x, .02, rd.z)), dA, dB, sunA) * .85, 1. - exp(-t * .007));
   }
   return col * 1.1;

@@ -14,8 +14,10 @@ function findChromium() {
   const pw = join(process.env.LOCALAPPDATA || '', 'ms-playwright');
   const dirs = existsSync(pw) ? readdirSync(pw).filter(d => /^chromium-\d+$/.test(d)).sort() : [];
   for (const d of dirs.reverse()) {
-    const exe = join(pw, d, 'chrome-win', 'chrome.exe');
-    if (existsSync(exe)) return exe;
+    for (const sub of ['chrome-win64', 'chrome-win']) {
+      const exe = join(pw, d, sub, 'chrome.exe');
+      if (existsSync(exe)) return exe;
+    }
   }
   return 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 }

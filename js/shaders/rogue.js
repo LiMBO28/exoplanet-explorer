@@ -2,15 +2,17 @@
 // and a few geothermal fissures glowing in the dark.
 export default {
   terrain: true,
+  rocks: 1.1,
   height: `
-float H(vec2 p){
+float Hb(vec2 p){
   float m = smoothstep(3., 20., length(p));
   float h = fbm2(p * .04) * 9.;
   float r = 1. - abs(fbm2(p * .12 + 5.) * 2. - 1.);
   h += r * r * 2.6;
+  h += (fbm2l(p * .9) - .5) * .4 * m;
   return mix(.4, h, m) - 3.6;
 }
-float Hl(vec2 p){
+float Hbl(vec2 p){
   float m = smoothstep(3., 20., length(p));
   return mix(.4, fbm2l(p * .04) * 9. * 1.1, m) - 3.6;
 }
@@ -43,18 +45,21 @@ vec3 render(vec3 rd, vec2 fc){
   if(t < tmax && t < tw){
     tHit = t;
     vec3 p = ro + rd * t;
-    vec3 n = tnormal(p, t);
+    Ground g = groundDetail(p, t, 1.1, 1.);
+    vec3 n = g.n;
     float f = fbm2(p.xz * .5);
-    vec3 alb = mix(vec3(.22, .24, .28), vec3(.10, .09, .09), smoothstep(.45, .8, f));
-    alb = mix(alb, vec3(.55, .6, .68), smoothstep(.62, .78, fbm2(p.xz * .09 + 5.)) * .6);   // nitrogen frost
-    vec3 amb = vec3(.030, .034, .052) * (.45 + .55 * n.y) + milkyway(vec3(n.x, abs(n.y), n.z)) * .05;
+    vec3 soil = mix(vec3(.20, .21, .24), vec3(.10, .09, .09), smoothstep(.45, .8, f));
+    vec3 alb = groundAlbedo(g, p, t, soil, vec3(.07, .07, .08), vec3(.18, .18, .20));
+    float frost = smoothstep(.62, .78, fbm2(p.xz * .09 + 5.)) * smoothstep(.5, .9, n.y) + (1. - g.ao) * .3;
+    alb = mix(alb, vec3(.55, .6, .68), clamp(frost, 0., 1.) * .6);   // nitrogen frost, thicker in hollows
+    vec3 amb = (vec3(.030, .034, .052) * (.45 + .55 * n.y) + milkyway(vec3(n.x, abs(n.y), n.z)) * .05) * g.ao;
     vec3 vent = vec3(0.);
     for(int k = 0; k < 3; k++){
       vec3 dv = V[k] - p;
       float d2 = dot(dv, dv);
       vent += vec3(1., .38, .10) * (14. / (6. + d2)) * max(dot(n, normalize(dv)) * .7 + .35, 0.);
     }
-    col = alb * (amb + vent * .6);
+    col = alb * (amb + vent * .6 * mix(.6, 1., g.ao));
     col = mix(col, vec3(.01, .012, .018), 1. - exp(-t * .004));
   } else if(tw < 1e8){
     tHit = tw;

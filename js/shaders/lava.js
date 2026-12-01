@@ -2,9 +2,10 @@
 // and a thick smoke-filled atmosphere lit from underneath by the glow of the ground. Ash is blown past at storm speed.
 export default {
   terrain: true,
+  rocks: .9,
   height: `
 const float LV = -1.2;   // lava level
-float H(vec2 p){
+float Hb(vec2 p){
   float m = smoothstep(2., 11., length(p));
   float h = fbm2(p * .045) * 9.;
   float r = 1. - abs(fbm2(p * .13 + 3.) * 2. - 1.);
@@ -13,9 +14,11 @@ float H(vec2 p){
   // a few deep channels so lava forms long rivers rather than round puddles
   float ch = abs(fbm2(p * .028 + 7.) - .5);
   h -= smoothstep(.09, .0, ch) * 5.5;
+  // a'a lava: rough, clinkery crust with jagged ridges up close
+  h += (1. - abs(noise2(p * 1.3) * 2. - 1.)) * .22 * smoothstep(30., 4., length(p));
   return mix(1.4, h - 4.2, m);
 }
-float Hl(vec2 p){
+float Hbl(vec2 p){
   float m = smoothstep(2., 11., length(p));
   float h = fbm2l(p * .045) * 9. * 1.05 - 4.2;
   float ch = abs(fbm2l(p * .028 + 7.) - .5);
@@ -135,14 +138,20 @@ vec3 render(vec3 rd, vec2 fc){
 
   if(hit){
     vec3 p = ro + rd * t;
-    vec3 n = tnormal(p, t);
+    Ground g = groundDetail(p, t, .9, 1.3);
+    vec3 n = g.n;
     float hgt = p.y - LV;
     float rimLight = exp(-max(hgt, 0.) * .65);                              // ground nearer the lava is lit hotter
     vec3 heatLight = vec3(1., .32, .07) * (.04 + 1.5 * rimLight) * (.55 + .45 * (.5 + .5 * n.y));
     float sh = tshadow(p + n * .03, sd);
-    vec3 rock = mix(vec3(.040, .036, .036), vec3(.16, .085, .055), smoothstep(.5, .85, fbm2(p.xz * .5)));
-    rock *= .45 + fbm2(p.xz * 3.) * 1.1;
-    vec3 lit = rock * (heatLight * 1.7 + vec3(.9, .35, .15) * max(dot(n, sd), 0.) * sh * .3);
+    vec3 soil = mix(vec3(.040, .036, .036), vec3(.13, .075, .05), smoothstep(.5, .85, fbm2(p.xz * .5)));
+    soil *= .45 + fbm2(p.xz * 3.) * 1.1;
+    vec3 rock = groundAlbedo(g, p, t, soil, vec3(.025, .022, .022), vec3(.09, .06, .05));
+    // fresh glassy basalt catches a hard red highlight from the glow
+    float gloss = pow(max(dot(reflect(rd, n), normalize(vec3(0., -1., 0.) * .2 + sd)), 0.), 24.) * .25;
+    vec3 lit = rock * (heatLight * 1.7 * g.ao + vec3(.9, .35, .15) * max(dot(n, sd), 0.) * sh * .3) + vec3(1., .4, .12) * gloss * sh;
+    // slag boulders glow faintly underneath where they sit in the heat
+    lit += vec3(1., .25, .03) * g.rock * (1. - g.n.y) * rimLight * .6;
     // glowing cracks in the cooled crust
     vec2 cv = voronoi(p.xz * .75 + 5.);
     float crack = smoothstep(.05, .0, cv.y - cv.x) * smoothstep(1.8, 0., hgt);

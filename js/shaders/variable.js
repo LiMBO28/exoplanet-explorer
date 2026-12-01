@@ -1,15 +1,17 @@
 // A rocky world lit by a pulsating variable star (RR Lyrae type). The whole landscape breathes with the star.
 export default {
   terrain: true,
+  rocks: 1,
   height: `
-float H(vec2 p){
+float Hb(vec2 p){
   float m = smoothstep(3., 22., length(p));
   float h = fbm2(p * .06) * 11.;
   float r = 1. - abs(fbm2(p * .17 + 3.) * 2. - 1.);
   h += r * r * 3.4;
+  h += (fbm2l(p * .8) - .5) * .5 * m;                 // weathered mid-scale lumps
   return mix(0., h, m) - 5.;
 }
-float Hl(vec2 p){
+float Hbl(vec2 p){
   float m = smoothstep(3., 22., length(p));
   return mix(0., fbm2l(p * .06) * 11. * 1.1, m) - 5.;
 }
@@ -46,14 +48,16 @@ vec3 render(vec3 rd, vec2 fc){
   vec3 col = sky;
   if(t < tmax){
     vec3 p = ro + rd * t;
-    vec3 n = tnormal(p, t);
+    Ground g = groundDetail(p, t, 1., 1.);
+    vec3 n = g.n;
     float dif = max(dot(n, sunDir), 0.);
     float sh = tshadow(p + n * .03, sunDir);
     float band = fbm2(p.xz * .45);
-    vec3 alb = mix(vec3(.30, .17, .10), vec3(.62, .42, .26), band);
-    alb = mix(alb, vec3(.12, .08, .07), smoothstep(.55, .85, fbm2(p.xz * .12 + 7.)));
+    vec3 soil = mix(vec3(.30, .17, .10), vec3(.55, .38, .24), band);
+    soil = mix(soil, vec3(.12, .08, .07), smoothstep(.55, .85, fbm2(p.xz * .12 + 7.)));
+    vec3 alb = groundAlbedo(g, p, t, soil, vec3(.26, .15, .10), vec3(.46, .36, .30));
     vec3 amb = (vec3(.07, .09, .20) * (.5 + .5 * n.y) + vec3(.16, .08, .05) * max(-n.y, 0.)) * (.25 + L);
-    vec3 lit = alb * (sunCol * dif * sh * L * 3.1 + amb);
+    vec3 lit = alb * (sunCol * dif * sh * L * 3.1 * mix(.7, 1., g.ao) + amb * g.ao);
     float fog = 1. - exp(-t * .007);
     col = mix(lit, skyc(normalize(vec3(rd.x, .02, rd.z)), sunDir, sunCol, L) * .8, fog);
   }

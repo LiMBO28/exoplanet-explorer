@@ -188,7 +188,7 @@ async function showWorld(id) {
   loopFn = worldFrame;
 
   try {
-    if (!viewer) viewer = new Viewer($('#gl'), glError, { fixed: OG });
+    if (!viewer) viewer = new Viewer($('#gl'), glError, { fixed: OG, preserve: OG });
   } catch (e) { glError(e); return; }
   const [def, orb] = await Promise.all([loadShader(w.shader), loadShader('orbit')]);
   if (!cur || cur.id !== id) return;

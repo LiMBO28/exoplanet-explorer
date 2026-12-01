@@ -5,7 +5,7 @@ export class Viewer {
   constructor(canvas, onError, opts = {}) {
     this.canvas = canvas;
     this.onError = onError || console.error;
-    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.fixed });
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
     if (!gl) throw new Error('WebGL2 is not available in this browser.');
     this.gl = gl;
     this.programs = new Map();
@@ -13,13 +13,35 @@ export class Viewer {
     this.vao = gl.createVertexArray();
     this.running = false;
     this.fixed = !!opts.fixed;                 // screenshot mode: full resolution, no adaptation
-    this.scale = this.fixed ? 1 : 0.7;
+    // start low and earn resolution: a single very slow frame can make the GPU driver reset (and take the browser tab,
+    // or an embedding app, down with it), so never begin at full size
+    this.scale = this.fixed ? 1 : 0.5;
     this.maxScale = this.fixed ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+    this.maxPixels = this.fixed ? Infinity : 1.1e6;   // hard cap regardless of screen size (4K screens included)
     this.frameTimes = [];
     this.state = { yaw: 0, pitch: 0, fov: 1.15, tour: 0, flash: 1, time: 0 };
     this.t0 = performance.now();
     this.last = 0;
+    this.lost = false;
+    this.losses = 0;
+    this.world = null;
     this.tick = this.tick.bind(this);
+    canvas.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      this.lost = true;
+      this.losses++;
+      // come back much smaller, and stay smaller
+      this.maxScale = Math.max(0.3, this.maxScale * 0.6);
+      this.maxPixels = Math.max(2e5, this.maxPixels * 0.5);
+      this.scale = 0.3;
+      if (this.losses >= 2) this.onError(new Error('Your graphics card struggled with this scene, so it has been paused to keep your browser stable. Try another world or reload the page.'));
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.lost = false;
+      this.programs = new Map();
+      this.vao = this.gl.createVertexArray();
+      if (this.world && this.losses < 2) this.use(this.world);
+    });
   }
 
   compile(world) {
@@ -51,9 +73,11 @@ export class Viewer {
 
   use(world) {
     try {
+      this.world = world;
       this.prog = this.compile(world);
       this.extra = world.uniforms || {};
       this.frameTimes = [];
+      this.warm = 3;                           // ignore the first frames after a switch (compile + upload stalls)
       return true;
     } catch (e) {
       this.prog = null;
@@ -64,8 +88,10 @@ export class Viewer {
 
   resize() {
     const c = this.canvas;
-    const w = Math.max(2, Math.floor(c.clientWidth * this.scale));
-    const h = Math.max(2, Math.floor(c.clientHeight * this.scale));
+    let w = c.clientWidth * this.scale, h = c.clientHeight * this.scale;
+    const px = w * h;
+    if (px > this.maxPixels) { const k = Math.sqrt(this.maxPixels / px); w *= k; h *= k; }
+    w = Math.max(2, Math.floor(w)); h = Math.max(2, Math.floor(h));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   }
 
@@ -77,14 +103,19 @@ export class Viewer {
     requestAnimationFrame(this.tick);
     const dt = now - this.last;
     this.last = now;
-    if (document.hidden || !this.prog) return;
+    if (document.hidden || !this.prog || this.lost) return;
 
     // adapt render resolution to keep roughly 30-60 fps on any GPU
-    this.frameTimes.push(dt);
+    if (this.warm > 0) this.warm--;
+    else if (!this.fixed) {
+      // one badly slow frame: back off immediately rather than waiting for the average
+      if (dt > 90 && this.scale > 0.3) { this.scale = Math.max(0.3, this.scale * 0.7); this.frameTimes = []; }
+      else this.frameTimes.push(dt);
+    }
     if (!this.fixed && this.frameTimes.length >= 24) {
       const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
       this.frameTimes = [];
-      if (avg > 26 && this.scale > 0.34) this.scale = Math.max(0.34, this.scale - 0.08);
+      if (avg > 26 && this.scale > 0.3) this.scale = Math.max(0.3, this.scale - 0.08);
       else if (avg < 15 && this.scale < this.maxScale) this.scale = Math.min(this.maxScale, this.scale + 0.05);
     }
 

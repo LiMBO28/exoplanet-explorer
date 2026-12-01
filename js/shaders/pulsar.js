@@ -2,13 +2,27 @@
 // neutron star left by a supernova, spinning 160x per second. Here the spin is slowed ~800x so you can watch the beams sweep.
 export default {
   terrain: true,
+  rocks: 1,
   height: `
-float H(vec2 p){
+// impact craters: bowl with a raised rim. One crater per cell at most, kept inside its cell, so one lookup per call.
+float craters(vec2 p){
+  p = mat2(.94, .34, -.34, .94) * p;
+  float cell = 18.;
+  vec2 c = floor(p / cell);
+  if(hash21(c + 4.4) > .45) return 0.;
+  float r = (.12 + .16 * hash21(c + 1.9)) * cell;
+  float j = max(.5 - 1.6 * r / cell, 0.);
+  float d = length(p - (c + .5 + (hash22(c) - .5) * 2. * j) * cell) / r;
+  if(d > 1.6) return 0.;
+  return (d < 1. ? (d * d - 1.) * .5 : 0.) * r * .14 + exp(-pow((d - 1.) * 4., 2.)) * r * .05;
+}
+float Hb(vec2 p){
   float m = smoothstep(3., 26., length(p));
   float h = fbm2(p * .05) * 6. + (1. - abs(fbm2(p * .2 + 1.) * 2. - 1.)) * 2.;
+  h += craters(p + 20.) * smoothstep(6., 14., length(p));
   return mix(0., h, m) - 2.;
 }
-float Hl(vec2 p){
+float Hbl(vec2 p){
   float m = smoothstep(3., 26., length(p));
   return mix(0., fbm2l(p * .05) * 6. * 1.1, m) - 2.;
 }
@@ -76,13 +90,17 @@ vec3 render(vec3 rd, vec2 fc){
   vec3 col = sky;
   if(t < tmax){
     vec3 p = ro + rd * t;
-    vec3 n = tnormal(p, t);
+    Ground g = groundDetail(p, t, 1., 1.);
+    vec3 n = g.n;
     float f = fbm2(p.xz * .5);
-    vec3 alb = mix(vec3(.20, .17, .16), vec3(.07, .07, .09), smoothstep(.4, .75, f));
+    vec3 soil = mix(vec3(.18, .16, .15), vec3(.07, .07, .09), smoothstep(.4, .75, f));
+    vec3 alb = groundAlbedo(g, p, t, soil, vec3(.05, .05, .06), vec3(.16, .15, .17));
     float sh = tshadow(p + n * .03, Pn);
     float dif = max(dot(n, Pn), 0.) * sh;
-    vec3 amb = vec3(.020, .050, .040) * (.4 + .6 * n.y) * (.5 + .8 * pulse) + vec3(.01, .015, .03);
-    vec3 lit = alb * (amb * 2. + vec3(.65, .8, 1.) * dif * (.05 + 3.4 * flash));
+    vec3 amb = (vec3(.020, .050, .040) * (.4 + .6 * n.y) * (.5 + .8 * pulse) + vec3(.01, .015, .03)) * g.ao;
+    // radiation-glazed rock: a hard, glassy specular kick every time the beam passes
+    float gloss = pow(max(dot(reflect(rd, n), Pn), 0.), 30.) * (.3 + .7 * g.rock) * sh;
+    vec3 lit = alb * (amb * 2. + vec3(.65, .8, 1.) * dif * (.05 + 3.4 * flash) * mix(.7, 1., g.ao)) + vec3(.6, .8, 1.) * gloss * flash * 1.2;
     col = mix(lit, vec3(.008, .012, .02), 1. - exp(-t * .006));
   }
   col += eyesInDark(rd, t < tmax ? t : 1e9, .07, vec3(1., .22, .12), true) * (.4 + .6 * (1. - flash));

@@ -2,13 +2,15 @@
 // The red dwarf never moves; ahead is the sunlit ocean, behind is frozen night. Proxima is a flare star.
 export default {
   terrain: true,
+  rocks: .8,
   height: `
-float H(vec2 p){
+float Hb(vec2 p){
   float m = smoothstep(3., 20., length(p));
   float h = fbm2(p * .05) * 8. + (1. - abs(fbm2(p * .14 + 2.) * 2. - 1.)) * 2.4;
+  h += (fbm2l(p * .7) - .5) * .45 * m;
   return 1.2 + p.y * .06 + m * (h - 3.4);
 }
-float Hl(vec2 p){
+float Hbl(vec2 p){
   float m = smoothstep(3., 20., length(p));
   return 1.2 + p.y * .06 + m * (fbm2l(p * .05) * 8. * 1.1 - 3.4);
 }
@@ -71,13 +73,19 @@ vec3 render(vec3 rd, vec2 fc){
   vec3 col;
   if(t < tmax && t < tw){
     vec3 p = ro + rd * t;
-    vec3 n = tnormal(p, t);
+    Ground g = groundDetail(p, t, .8, 1.);
+    vec3 n = g.n;
     float dif = max(dot(n, sd), 0.);
     float sh = tshadow(p + n * .03, sd);
-    float rock = smoothstep(.45, .7, fbm2(p.xz * .3)) + smoothstep(.7, .45, n.y) * .8;
-    vec3 alb = mix(vec3(.62, .66, .74), vec3(.13, .10, .10), clamp(rock, 0., 1.));
+    // snow collects on flat ground and in hollows; rock shows on slopes, ridges and boulders
+    float snow = smoothstep(.55, .85, n.y) * smoothstep(.35, .7, fbm2(p.xz * .3) + (1. - g.ao) * .6) * (1. - g.rock);
+    vec3 alb = groundAlbedo(g, p, t, vec3(.30, .27, .27), vec3(.11, .09, .09), vec3(.24, .19, .18));
+    vec3 snowCol = vec3(.40, .42, .48) * (.88 + .24 * noise2(p.xz * 6.));
+    alb = mix(alb, snowCol, snow);
+    float sss = snow * pow(max(dot(rd, sd), 0.), 2.) * .25;                // light glowing through thin snow edges
     vec3 amb = mix(vec3(.05, .03, .07), vec3(.20, .08, .08), smoothstep(-.3, .6, dot(n.xz, sd.xz))) * (.5 + .5 * n.y);
-    col = alb * (sunCol * dif * sh * .55 + amb * (1. + FL * .5));
+    float spec = snow * pow(max(dot(reflect(rd, n), sd), 0.), 40.) * .6;   // icy glints
+    col = alb * (sunCol * dif * sh * .42 * mix(.75, 1., g.ao) + amb * g.ao * (1. + FL * .5)) + sunCol * (spec * sh + sss) * .7;
     col = mix(col, horizon * .8, 1. - exp(-t * .006));
   } else if(tw < 1e8){
     vec3 p = ro + rd * tw;
